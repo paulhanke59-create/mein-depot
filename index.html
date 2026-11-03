@@ -138,7 +138,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px">v10</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px">v11</span></div>
 </div>
 
 <div class="wrap">
@@ -167,7 +167,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-let positions=[], sold=[], currentPrices={}, expandedId=null;
+let positions=[], sold=[], currentPrices={}, expandedId=null, archivOpen=false;
 
 // ---------- helpers ----------
 function num(s){return Number(String(s||0).replace(",","."))}
@@ -892,9 +892,20 @@ function removePos(id){
 }
 
 // ---------- Position verschieben ----------
+function toggleArchiv(id){
+  positions=positions.map(p=>p.id===id?{...p,archiv:!p.archiv}:p);
+  expandedId=null;
+  render();
+  autoSave();
+}
+function toggleArchivView(){archivOpen=!archivOpen;renderCards();}
+
 function movePos(id,dir){
   const idx=positions.findIndex(p=>p.id===id);
-  const newIdx=idx+dir;
+  if(idx<0)return;
+  const grp=!!positions[idx].archiv;
+  let newIdx=idx+dir;
+  while(newIdx>=0&&newIdx<positions.length&&!!positions[newIdx].archiv!==grp)newIdx+=dir;
   if(newIdx<0||newIdx>=positions.length)return;
   const [moved]=positions.splice(idx,1);
   positions.splice(newIdx,0,moved);
@@ -931,14 +942,14 @@ function renderCards(){
     const aktWert=g?g.kurs*pos.stuecke:null;
     const diff=aktWert!==null?aktWert-einstand:null;
     const dp=diff!==null?(diff/einstand)*100:null;
-    totalInv+=einstand;
-    totalAkt+=aktWert!==null?aktWert:einstand;
+    if(!pos.archiv){totalInv+=einstand;totalAkt+=aktWert!==null?aktWert:einstand;}
     return{pos,einstand,aktWert,diff,dp,g,isSel:expandedId===pos.id};
   });
   const totalDiff=totalAkt-totalInv;
   const totalDp=totalInv>0?(totalDiff/totalInv)*100:0;
 
-  const tRows=posData.map(({pos,einstand,aktWert,diff,dp,isSel})=>`
+  const act=posData.filter(d=>!d.pos.archiv), arc=posData.filter(d=>d.pos.archiv);
+  const tRows=act.map(({pos,einstand,aktWert,diff,dp,isSel})=>`
     <tr class="clickable${isSel?" sel":""}" onclick="openFromSummary(${pos.id})">
       <td><span style="font-weight:600;color:#1e3a5f">${esc(pos.name)}</span><span style="color:#6b8fb5;font-size:11px;margin-left:6px">${esc(pos.wkn)}</span></td>
       <td class="r">${cur(einstand)}</td>
@@ -948,7 +959,7 @@ function renderCards(){
     </tr>`).join("");
 
   // Mobile cards — neues Layout
-  const mCards=posData.map(({pos,einstand,aktWert,diff,dp,g,isSel})=>{
+  const cardFn=({pos,einstand,aktWert,diff,dp,g,isSel})=>{
     const aktKursStr=g?cur(g.kurs):"—";
     const aktWertStr=aktWert!==null?cur(aktWert):"—";
     const diffStr=diff!==null?badge(diff,cur(diff)):'<span class="sv">—</span>';
@@ -1008,7 +1019,12 @@ function renderCards(){
         </div>
       </div>
     </div>`;
-  }).join("");
+  };
+  const mCards=act.map(cardFn).join("");
+  const archivHtml=arc.length?`<div style="padding:12px 14px;border-top:1px solid #1e3a5f">
+      <button onclick="toggleArchivView()" class="btn-primary" style="font-size:13px;padding:8px 14px;background:#6b8fb5">📁 Archiv (${arc.length}) ${archivOpen?"▴":"▾"}</button>
+      ${archivOpen?`<div style="margin-top:10px">${arc.map(cardFn).join("")}</div>`:""}
+    </div>`:"";
 
   el.innerHTML=`<div class="summary">
     <table>
@@ -1036,6 +1052,7 @@ function renderCards(){
     <div style="padding:12px 14px;border-top:1px solid #1e3a5f">
       <button class="btn-primary" onclick="toggleAddForm(true)" style="font-size:13px;padding:8px 14px">+ Neue Aktie aufnehmen</button>
     </div>
+    ${archivHtml}
   </div>`;
 }
 
@@ -1097,6 +1114,7 @@ function renderEditPanel(){
           <div style="display:flex;gap:6px;flex-shrink:0">
             ${pos.link?`<a href="${esc(pos.link)}" target="_blank" title="Kurslink öffnen" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:5px 9px;color:#2563eb;font-size:15px;cursor:pointer;text-decoration:none;display:flex;align-items:center">📊</a>`:""}
             <button onclick="toggleSection('sec-namewkn-${pos.id}')" title="Name/WKN bearbeiten" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:5px 9px;color:#2563eb;font-size:15px;cursor:pointer">✏️</button>
+            <button onclick="toggleArchiv(${pos.id})" title="${pos.archiv?"Aus Archiv zurückholen":"In Archiv verschieben"}" style="background:#f1f5f9;border:1px solid #94a3b8;border-radius:6px;padding:5px 9px;color:#475569;font-size:15px;cursor:pointer">${pos.archiv?"📤":"📁"}</button>
             <button onclick="removePos(${pos.id})" title="Position entfernen" style="background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;padding:5px 9px;color:#dc2626;font-size:15px;cursor:pointer">🗑</button>
             <button onclick="openFromSummary(${pos.id})" style="background:none;border:none;color:#6b8fb5;font-size:22px;cursor:pointer;line-height:1;padding:2px 4px">×</button>
           </div>

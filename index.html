@@ -138,7 +138,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px">v9</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px">v10</span></div>
 </div>
 
 <div class="wrap">
@@ -1485,6 +1485,19 @@ function refreshHistorie(id){
 // Beim Start gespeicherte Slot-Daten in Buttons anzeigen
 restoreButtonDates();
 render();
+
+// Schutz gegen versehentliches Beenden (Zurück-Taste / Schließen)
+history.pushState({guard:1},"");
+window.addEventListener("popstate",function(){
+  if(confirm("Wirklich beenden? Nicht gespeicherte Daten gehen verloren!\n\nOK = Beenden, Abbrechen = bleiben")){
+    history.back();
+  }else{
+    history.pushState({guard:1},"");
+  }
+});
+window.addEventListener("beforeunload",function(e){
+  if(positions&&positions.length){e.preventDefault();e.returnValue="";}
+});
 </script>
 </body>
 </html>

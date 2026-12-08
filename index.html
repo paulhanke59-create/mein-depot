@@ -139,7 +139,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px">v12</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v13</span></div>
 </div>
 
 <div class="wrap">
@@ -1496,6 +1496,16 @@ function refreshHistorie(id){
 restoreButtonDates();
 render();
 
+function reloadApp(){
+  if(!confirm("Seite neu laden? Nicht gespeicherte Daten gehen verloren!"))return;
+  window.onbeforeunload=null;
+  window.removeEventListener("beforeunload",beforeUnloadGuard);
+  const u=new URL(location.href);u.searchParams.set("r",Date.now());
+  location.replace(u.toString());
+}
+function beforeUnloadGuard(e){
+  if(positions&&positions.length){e.preventDefault();e.returnValue="";}
+}
 // Schutz gegen versehentliches Beenden (Zurück-Taste / Schließen)
 history.pushState({guard:1},"");
 window.addEventListener("popstate",function(){
@@ -1505,9 +1515,7 @@ window.addEventListener("popstate",function(){
     history.pushState({guard:1},"");
   }
 });
-window.addEventListener("beforeunload",function(e){
-  if(positions&&positions.length){e.preventDefault();e.returnValue="";}
-});
+window.addEventListener("beforeunload",beforeUnloadGuard);
 </script>
 </body>
 </html>

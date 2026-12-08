@@ -36,16 +36,16 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 
 /* Summary */
 .summary{background:#fff;border:1px solid #bcd0e8;border-radius:14px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 4px rgba(30,58,95,0.08)}
-.summary table{width:100%;border-collapse:collapse}
-.summary thead tr{background:#f0f7ff;border-bottom:1px solid #bcd0e8}
-.summary th{padding:9px 12px;text-align:left;font-size:10px;color:#6b8fb5;text-transform:uppercase;letter-spacing:0.8px;font-weight:600}
-.summary th.r{text-align:right}
-.summary td{padding:10px 12px;font-size:13px;border-bottom:1px solid #e8f0f9;color:#1e3a5f}
-.summary td.r{text-align:right}
-.summary tr:last-child td{border-bottom:none}
-.summary .total-row td{border-top:2px solid #bcd0e8;font-weight:700;font-size:14px;background:#f0f7ff}
-.summary tr.clickable{cursor:pointer}
-.summary tr.clickable:hover td,.summary tr.clickable.sel td{background:#dbeafe}
+.summary>table{width:100%;border-collapse:collapse}
+.summary>table thead tr{background:#f0f7ff;border-bottom:1px solid #bcd0e8}
+.summary>table th{padding:9px 12px;text-align:left;font-size:10px;color:#6b8fb5;text-transform:uppercase;letter-spacing:0.8px;font-weight:600}
+.summary>table th.r{text-align:right}
+.summary>table td{padding:10px 12px;font-size:13px;border-bottom:1px solid #e8f0f9;color:#1e3a5f}
+.summary>table td.r{text-align:right}
+.summary>table tr:last-child td{border-bottom:none}
+.summary>table .total-row td{border-top:2px solid #bcd0e8;font-weight:700;font-size:14px;background:#f0f7ff}
+.summary>table tr.clickable{cursor:pointer}
+.summary>table tr.clickable:hover td,.summary>table tr.clickable.sel td{background:#dbeafe}
 
 /* Mobile cards */
 .s-cards{display:none}
@@ -74,7 +74,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 .s-total-row{display:flex;flex-wrap:wrap;gap:10px}
 
 @media(max-width:600px){
-  .summary table,.summary thead,.summary tbody{display:none}
+  .summary>table{display:none}
   .s-cards{display:block}
   .inline-form{flex-direction:column}
   .ifield input{width:100%!important}
@@ -139,7 +139,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v14</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v15</span></div>
 </div>
 
 <div class="wrap">

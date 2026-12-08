@@ -50,7 +50,8 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 /* Mobile cards */
 .s-cards{display:none}
 .s-card{padding:13px 14px;border-bottom:1px solid #e8f0f9;cursor:pointer}
-.s-card.sel{background:#dbeafe}
+.s-card.sel{background:#dbeafe;box-shadow:inset 5px 0 0 #2563eb;border-top:2px solid #2563eb;border-bottom:none}
+#edit-inline .edit-panel{border:2px solid #2563eb;border-top:none;border-radius:0 0 14px 14px}
 .s-card-name{font-weight:700;font-size:15px;color:#1e3a5f}
 .s-card-wkn{font-size:11px;color:#6b8fb5;margin-left:6px}
 
@@ -93,7 +94,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 .err{color:#dc2626;font-size:11px;margin-top:2px;min-height:14px}
 
 /* Edit panel */
-#edit-inline .edit-panel{margin:4px 0 10px}
+#edit-inline .edit-panel{margin:0 0 12px;box-shadow:0 3px 8px rgba(37,99,235,.25)}
 .edit-panel{background:#fff;border:1px solid #bcd0e8;border-radius:14px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 4px rgba(30,58,95,0.08)}
 .expand-inner{padding:0}
 .expand-section{margin-bottom:0;border-bottom:1px solid #e8f0f9;padding:14px 16px}
@@ -139,7 +140,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v15</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v16</span></div>
 </div>
 
 <div class="wrap">
@@ -1034,6 +1035,15 @@ function renderCards(){
       ${archivOpen?`<div style="margin-top:10px">${arc.map(cardFn).join("")}</div>`:""}
     </div>`:"";
 
+  // Offenen Bearbeitungsbereich (samt Eingaben/Fokus) über das Neuzeichnen retten
+  const oldIn=document.getElementById("edit-inline");
+  let keep=null,focId=null,selS=0,selE=0;
+  if(oldIn&&oldIn.firstChild){
+    const ae=document.activeElement;
+    if(ae&&ae.id&&oldIn.contains(ae)){focId=ae.id;try{selS=ae.selectionStart;selE=ae.selectionEnd;}catch(e){}}
+    keep=document.createDocumentFragment();
+    while(oldIn.firstChild)keep.appendChild(oldIn.firstChild);
+  }
   el.innerHTML=`<div class="summary">
     <table>
       <thead><tr><th>Position</th><th class="r">Einstand</th><th class="r">Akt. Wert</th><th class="r">Gewinn €</th><th class="r">Gewinn %</th></tr></thead>
@@ -1062,6 +1072,11 @@ function renderCards(){
     </div>
     ${archivHtml}
   </div>`;
+  const newIn=document.getElementById("edit-inline");
+  if(keep&&newIn&&expandedId){
+    newIn.appendChild(keep);
+    if(focId){const f=document.getElementById(focId);if(f){f.focus();try{f.setSelectionRange(selS,selE);}catch(e){}}}
+  }
 }
 
 // ---------- Collapsible helper ----------
@@ -1501,6 +1516,7 @@ function refreshHistorie(id){
 restoreButtonDates();
 render();
 
+function autoSave(){} // Platzhalter: Speichern erfolgt nur manuell über 💾 Sichern
 function reloadApp(){
   if(!confirm("Seite neu laden? Nicht gespeicherte Daten gehen verloren!"))return;
   window.onbeforeunload=null;

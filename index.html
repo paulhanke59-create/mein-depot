@@ -140,7 +140,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v17</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v18</span></div>
 </div>
 
 <div class="wrap">
@@ -900,6 +900,8 @@ function removePos(id){
 
 // ---------- Position verschieben ----------
 function toggleArchiv(id){
+  const p0=positions.find(p=>p.id===id);
+  if(p0&&!p0.archiv&&!confirm("Wirklich ins Archiv verschieben?\n"+p0.name))return;
   positions=positions.map(p=>p.id===id?{...p,archiv:!p.archiv}:p);
   expandedId=null;
   render();
@@ -1137,8 +1139,6 @@ function renderEditPanel(){
         <!-- Buttons -->
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px">
           <div style="display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0">
-            ${pos.link?`<a href="${esc(pos.link)}" target="_blank" title="Kurslink öffnen" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:5px 9px;color:#2563eb;font-size:15px;cursor:pointer;text-decoration:none;display:flex;align-items:center">📊</a>`:""}
-            <button onclick="toggleSection('sec-namewkn-${pos.id}')" title="Name/WKN bearbeiten" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:5px 9px;color:#2563eb;font-size:15px;cursor:pointer">✏️</button>
             <button onclick="toggleArchiv(${pos.id})" title="${pos.archiv?"Aus Archiv zurückholen":"In Archiv verschieben"}" style="background:#f1f5f9;border:1px solid #94a3b8;border-radius:6px;padding:5px 9px;color:#475569;font-size:13px;cursor:pointer">${pos.archiv?"📤 Zurück":"📦 Archiv"}</button>
             <button onclick="removePos(${pos.id})" title="Position entfernen" style="background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;padding:5px 9px;color:#dc2626;font-size:15px;cursor:pointer">🗑</button>
 

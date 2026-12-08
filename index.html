@@ -139,7 +139,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v13</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v14</span></div>
 </div>
 
 <div class="wrap">
@@ -331,18 +331,23 @@ function sichern(){
   const now=new Date();
   const iso=now.toISOString();
   // Dateiname: JJJJ.MM.TT.json
-  const name=`Uebst-${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,"0")}.${String(now.getDate()).padStart(2,"0")}.json`;
+  const p2=n=>String(n).padStart(2,"0");
+  const name=`Uebst-${now.getFullYear()}_${p2(now.getMonth()+1)}_${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}.json`;
   const data=JSON.stringify({positions,sold,currentPrices,savedAt:iso},null,2);
   const blob=new Blob([data],{type:"application/json"});
   const a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
+  const url=URL.createObjectURL(blob);
+  a.href=url;
   a.download=name;
+  a.style.display="none";
+  document.body.appendChild(a);
   a.click();
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},4000);
   saveSlotDate('a',iso);
   const btn=document.getElementById("btn-sichern");
   const d=formatDate(iso);
   if(btn)btn.innerHTML=`💾 Sichern<br><span style="font-size:10px;color:#a78bfa;font-weight:400">${d}</span>`;
-  toast(`💾 ${name} gespeichert`);
+  toast(`💾 Download gestartet: ${name} (Ordner Download)`);
 }
 
 // Alte Funktionen — nicht mehr benötigt

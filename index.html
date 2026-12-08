@@ -140,7 +140,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v16</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v17</span></div>
 </div>
 
 <div class="wrap">
@@ -1135,14 +1135,15 @@ function renderEditPanel(){
     <div class="expand-inner">
       <div style="padding:8px 12px;border-bottom:1px solid #e8f0f9">
         <!-- Buttons -->
-        <div style="display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;margin-bottom:2px">
-          <div style="display:flex;gap:6px;flex-shrink:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0">
             ${pos.link?`<a href="${esc(pos.link)}" target="_blank" title="Kurslink öffnen" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:5px 9px;color:#2563eb;font-size:15px;cursor:pointer;text-decoration:none;display:flex;align-items:center">📊</a>`:""}
             <button onclick="toggleSection('sec-namewkn-${pos.id}')" title="Name/WKN bearbeiten" style="background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:5px 9px;color:#2563eb;font-size:15px;cursor:pointer">✏️</button>
-            <button onclick="toggleArchiv(${pos.id})" title="${pos.archiv?"Aus Archiv zurückholen":"In Archiv verschieben"}" style="background:#f1f5f9;border:1px solid #94a3b8;border-radius:6px;padding:5px 9px;color:#475569;font-size:15px;cursor:pointer">${pos.archiv?"📤":"📁"}</button>
+            <button onclick="toggleArchiv(${pos.id})" title="${pos.archiv?"Aus Archiv zurückholen":"In Archiv verschieben"}" style="background:#f1f5f9;border:1px solid #94a3b8;border-radius:6px;padding:5px 9px;color:#475569;font-size:13px;cursor:pointer">${pos.archiv?"📤 Zurück":"📦 Archiv"}</button>
             <button onclick="removePos(${pos.id})" title="Position entfernen" style="background:#fef2f2;border:1px solid #fca5a5;border-radius:6px;padding:5px 9px;color:#dc2626;font-size:15px;cursor:pointer">🗑</button>
-            <button onclick="openFromSummary(${pos.id})" style="background:none;border:none;color:#6b8fb5;font-size:22px;cursor:pointer;line-height:1;padding:2px 4px">×</button>
+
           </div>
+          <button onclick="openFromSummary(${pos.id})" title="Schließen" style="flex-shrink:0;margin-left:12px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;color:#475569;font-size:22px;cursor:pointer;line-height:1;padding:4px 12px">✕</button>
         </div>
         <!-- Edit-Block (zugeklappt) -->
         <div id="sec-namewkn-${pos.id}" style="display:none;margin-bottom:10px">

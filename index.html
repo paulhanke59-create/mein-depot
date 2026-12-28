@@ -140,7 +140,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v18</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v19</span></div>
 </div>
 
 <div class="wrap">
@@ -1503,7 +1503,7 @@ function buildHistHtml(pos){
   </table></div>`;
 }
 
-function render(){renderCards();renderEditPanel();}
+function render(){renderCards();renderEditPanel();if(positions.length)hideStartDialog();}
 
 function refreshHistorie(id){
   const el=document.getElementById("hist-"+id);
@@ -1514,8 +1514,23 @@ function refreshHistorie(id){
 }
 
 // Beim Start gespeicherte Slot-Daten in Buttons anzeigen
+function hideStartDialog(){const d=document.getElementById("start-dialog");if(d)d.remove();}
+function showStartDialog(){
+  if(positions.length||document.getElementById("start-dialog"))return;
+  const d=document.createElement("div");
+  d.id="start-dialog";
+  d.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(15,40,80,.55);display:flex;align-items:center;justify-content:center;padding:20px";
+  d.innerHTML=`<div style="background:#fff;border-radius:16px;padding:22px 20px;max-width:360px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.35)">
+    <div style="font-size:18px;font-weight:700;color:#1e3a5f;margin-bottom:6px">Keine Daten geladen</div>
+    <div style="font-size:13px;color:#4b6584;margin-bottom:16px;line-height:1.4">Wähle deine zuletzt gespeicherte Datei (<b>Uebst-…json</b>). Im Dialog: ☰ → <b>Downloads</b>, nach Datum sortieren – die neueste steht oben.</div>
+    <button onclick="lesenAuto()" style="width:100%;padding:14px;font-size:16px;font-weight:700;border:none;border-radius:10px;background:#2563eb;color:#fff;cursor:pointer;margin-bottom:10px">📂 Letzte Datei suchen &amp; laden</button>
+    <button onclick="hideStartDialog()" style="width:100%;padding:12px;font-size:14px;border:1px solid #bcd0e8;border-radius:10px;background:#f8fafc;color:#475569;cursor:pointer">Ohne Daten starten</button>
+  </div>`;
+  document.body.appendChild(d);
+}
 restoreButtonDates();
 render();
+showStartDialog();
 
 function autoSave(){} // Platzhalter: Speichern erfolgt nur manuell über 💾 Sichern
 function reloadApp(){

@@ -140,7 +140,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v20</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v21</span></div>
 </div>
 
 <div class="wrap">
@@ -154,6 +154,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
         <input type="file" id="json-input" accept=".json" style="display:none" multiple/>
         <button id="btn-laden" class="btn-tool btn-json-imp" onclick="lesenAuto()">📂 Laden</button>
         <button id="btn-sichern" class="btn-tool btn-json-exp" onclick="sichern()">💾 Sichern</button>
+        <button class="btn-tool btn-json-exp" onclick="sichern(true)" title="Datei über das Android-Teilen-Menü speichern (Name bleibt erhalten)">📤 Teilen</button>
       </div>
     </div>
   </div>
@@ -327,7 +328,7 @@ function lesenAuto(){
   input.click();
 }
 
-function sichern(){
+function sichern(teilen){
   if(!positions.length){toast("Keine Daten zum Speichern",false);return;}
   const now=new Date();
   const iso=now.toISOString();
@@ -336,6 +337,13 @@ function sichern(){
   const name=`Uebst-${now.getFullYear()}_${p2(now.getMonth()+1)}_${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}.json`;
   const data=JSON.stringify({positions,sold,currentPrices,savedAt:iso},null,2);
   const blob=new Blob([data],{type:"application/json"});
+  if(teilen===true){
+    const file=new File([data],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:name}).then(()=>{saveSlotDate('a',iso);toast("📤 "+name+" geteilt");}).catch(e=>{if(e&&e.name!=="AbortError")toast("❌ Teilen fehlgeschlagen: "+e.message,false);});
+    }else toast("Teilen wird hier nicht unterstützt – bitte 💾 Sichern nutzen",false);
+    return;
+  }
   const a=document.createElement("a");
   // data:-URL statt blob:-URL, damit Brave/Android den Dateinamen beibehält (statt UUID)
   const url="data:application/json;charset=utf-8,"+encodeURIComponent(data);

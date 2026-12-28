@@ -140,7 +140,8 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v21</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v22</span></div>
+  <div id="stand-line" style="font-size:11px;color:#93c5fd;margin:2px 0 0 2px;min-height:14px"></div>
 </div>
 
 <div class="wrap">
@@ -264,6 +265,10 @@ function getSlotDate(slot){
   return localStorage.getItem(slotDateKey(slot))||null;
 }
 
+function setStand(iso,wie){
+  const el=document.getElementById("stand-line");
+  if(el)el.textContent=iso?`🕒 Datenstand: ${new Date(iso).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})} Uhr (${wie})`:"";
+}
 function formatDate(iso){
   if(!iso)return null;
   return new Date(iso).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"2-digit",hour:"2-digit",minute:"2-digit"});
@@ -314,12 +319,13 @@ function lesenAuto(){
       sold=newest.d.sold||[];
       currentPrices=newest.d.currentPrices||{};
       normalizeAllDates();
-      const iso=newest.d.savedAt||new Date().toISOString();
+      const iso=newest.d.savedAt||(newest.file.lastModified?new Date(newest.file.lastModified).toISOString():new Date().toISOString());
+      setStand(iso,"geladen");
       saveSlotDate('a',iso);
       const btn=document.getElementById("btn-laden");
-      if(btn)btn.innerHTML=`📂 Laden<br><span style="font-size:10px;color:#15803d;font-weight:400">✓ ${newest.file.name}</span>`;
+      if(btn)btn.innerHTML=`📂 Laden<br><span style="font-size:10px;color:#15803d;font-weight:400">✓ Stand ${formatDate(iso)}</span>`;
       render();
-      let msg=`✅ ${newest.file.name} geladen`;
+      let msg=`✅ ${newest.file.name} geladen · Stand ${formatDate(iso)}`;
       if(results.length>1)msg+=` · ${results.slice(1).map(r=>r.file.name).join(", ")} ignoriert`;
       toast(msg);
     }).catch(err=>toast("❌ Fehler: "+err.message,false));
@@ -335,7 +341,9 @@ function sichern(teilen){
   // Dateiname: JJJJ.MM.TT.json
   const p2=n=>String(n).padStart(2,"0");
   const name=`Uebst-${now.getFullYear()}_${p2(now.getMonth()+1)}_${p2(now.getDate())}_${p2(now.getHours())}${p2(now.getMinutes())}.json`;
-  const data=JSON.stringify({positions,sold,currentPrices,savedAt:iso},null,2);
+  const savedAtText=now.toLocaleString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})+" Uhr";
+  const data=JSON.stringify({savedAtText,savedAt:iso,positions,sold,currentPrices},null,2);
+  setStand(iso,"gesichert");
   const blob=new Blob([data],{type:"application/json"});
   if(teilen===true){
     const file=new File([data],name,{type:"application/json"});

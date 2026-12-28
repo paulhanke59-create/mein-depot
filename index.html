@@ -140,7 +140,7 @@ h1{margin:0;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px}
 <body>
 
 <div class="header">
-  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v19</span></div>
+  <div class="title-row"><span style="font-size:24px">📈</span><h1>Aktienübersicht</h1><span style="font-size:11px;color:#93c5fd;margin-left:8px;align-self:flex-end;margin-bottom:3px;cursor:pointer;text-decoration:underline dotted" onclick="reloadApp()" title="Seite neu laden">v20</span></div>
 </div>
 
 <div class="wrap">
@@ -337,13 +337,14 @@ function sichern(){
   const data=JSON.stringify({positions,sold,currentPrices,savedAt:iso},null,2);
   const blob=new Blob([data],{type:"application/json"});
   const a=document.createElement("a");
-  const url=URL.createObjectURL(blob);
+  // data:-URL statt blob:-URL, damit Brave/Android den Dateinamen beibehält (statt UUID)
+  const url="data:application/json;charset=utf-8,"+encodeURIComponent(data);
   a.href=url;
   a.download=name;
   a.style.display="none";
   document.body.appendChild(a);
   a.click();
-  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},4000);
+  setTimeout(()=>{document.body.removeChild(a);},4000);
   saveSlotDate('a',iso);
   const btn=document.getElementById("btn-sichern");
   const d=formatDate(iso);
